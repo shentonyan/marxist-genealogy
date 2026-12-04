@@ -70,6 +70,18 @@
     const arrowLayer = $("#graph-arrows");
     const labelLayer = $("#graph-labels");
 
+    // 箭头默认隐藏：泳道的左→右顺序已表达时间方向
+    arrowLayer.style.display = "none";
+    const arrowToggle = $("#toggle-arrows");
+    if (arrowToggle) {
+      arrowToggle.addEventListener("click", function () {
+        const show = arrowLayer.style.display === "none";
+        arrowLayer.style.display = show ? "" : "none";
+        arrowToggle.classList.toggle("active", show);
+        arrowToggle.title = show ? "隐藏箭头" : "显示箭头";
+      });
+    }
+
     // 数据
     const nodes = D.nodes.map(function (n) { return Object.assign({}, n); });
     const nodeMap = {};

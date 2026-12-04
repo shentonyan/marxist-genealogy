@@ -978,6 +978,12 @@ footer { font-family: var(--sans); }
   background: rgba(212, 175, 55, 0.12);
 }
 
+.graph-zoom button.active {
+  color: var(--gold-soft);
+  border-color: rgba(212, 175, 55, 0.6);
+  background: rgba(212, 175, 55, 0.14);
+}
+
 /* 全屏时的画布 */
 .graph-stage:fullscreen {
   width: 100vw;
