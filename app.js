@@ -1,6 +1,6 @@
 /* =========================================================================
  * 马克思主义者的传承 · 交互逻辑
- * 力导向传承图 + 国家名录检索 + 详情弹窗
+ * 时代泳道谱系图 + 国家名录检索 + 详情弹窗
  * ========================================================================= */
 
 (function () {
@@ -12,362 +12,291 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const NS = "http://www.w3.org/2000/svg";
 
-  /* ============================ 图谱 ============================ */
+  const BRANCH_ORDER = Object.keys(D.branches);
+
+  function hexA(hex, a) {
+    const h = hex.replace("#", "");
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
+  // 统一书名号：数据里已有《》的不重复包裹
+  function fmtWork(w) {
+    const t = (w || "").trim();
+    if (!t) return "";
+    return t.charAt(0) === "《" ? t : "《" + t + "》";
+  }
+
+  function mk(tag, attrs) {
+    const el = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  /* ============================ 图例 ============================ */
   function buildLegend() {
-    const el = $("#graph-legend");
-    el.innerHTML = Object.values(D.branches).map(function (b) {
+    $("#graph-legend").innerHTML = Object.values(D.branches).map(function (b) {
       return '<span class="legend-item"><span class="legend-dot" style="background:' + b.color + '"></span>' + b.name + "</span>";
     }).join("");
   }
 
-  function nodeRadius(d) {
-    if (d.branch === "classical") return 22;
-    if (d.branch === "origin") return 9;
-    if (["lenin", "mao", "trotsky", "stalin", "luxemburg", "gramsci", "lukacs"].indexOf(d.id) >= 0) return 16;
-    return 13;
-  }
-
+  /* ============================ 图谱：时代泳道 + 卡片 ============================ */
   function buildGraph() {
     const stage = $("#graph-stage");
     const svg = $("#graph-svg");
     const g = $("#graph-g");
     const edgeLayer = $("#graph-edges");
     const nodeLayer = $("#graph-nodes");
-    const detailCard = $("#detail-card");
-    const epochLayer = $("#epoch-bands");
 
-    // 标记箭头
+    // 箭头
     const defs = svg.querySelector("defs");
-    const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
-    marker.setAttribute("id", "arrow");
-    marker.setAttribute("viewBox", "0 0 8 8");
-    marker.setAttribute("refX", "8");
-    marker.setAttribute("refY", "4");
-    marker.setAttribute("markerWidth", "7");
-    marker.setAttribute("markerHeight", "7");
-    marker.setAttribute("orient", "auto");
-    const mp = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    mp.setAttribute("d", "M0,0 L8,4 L0,8 Z");
-    mp.setAttribute("fill", "rgba(255,255,255,0.3)");
-    marker.appendChild(mp);
+    defs.innerHTML = "";
+    const marker = mk("marker", {
+      id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
+      markerWidth: 6, markerHeight: 6, orient: "auto"
+    });
+    marker.appendChild(mk("path", { d: "M0,1 L9,5 L0,9 z", fill: "rgba(255,255,255,0.38)" }));
     defs.appendChild(marker);
 
-    // 节点数据预处理
-    const nodes = D.nodes.map(function (n) {
-      return Object.assign({}, n, { r: nodeRadius(n), x: 0, y: 0, vx: 0, vy: 0 });
-    });
+    // 数据
+    const nodes = D.nodes.map(function (n) { return Object.assign({}, n); });
     const nodeMap = {};
     nodes.forEach(function (n) { nodeMap[n.id] = n; });
     const edges = D.edges.map(function (e) {
       return { source: nodeMap[e.source], target: nodeMap[e.target], label: e.label || "", mutual: !!e.mutual };
     });
 
-    // 尺寸与时代列位置
-    let W = stage.clientWidth || 900;
-    let H = stage.clientHeight || 600;
-    const epochs = D.epochs;
-    function epochX(e) {
-      const m = 90;
-      return m + (e / (epochs.length - 1)) * (W - 2 * m);
-    }
+    // 版式常量
+    const CARD_W = 142, CARD_H = 46, GAP_Y = 10, GAP_X = 16;
+    const LANE_GAP = 46, HEADER_H = 66, PAD = 26, MAX_ROWS = 9;
 
-    // 初始化位置
-    nodes.forEach(function (n) {
-      n.x = epochX(n.epoch) + (Math.random() - 0.5) * 40;
-      n.y = H / 2 + (Math.random() - 0.5) * 160;
-    });
-
-    // 时代背景条
-    function renderEpochBands() {
-      epochLayer.innerHTML = "";
-      epochs.forEach(function (ep) {
-        const div = document.createElement("div");
-        div.className = "epoch-band";
-        const px = epochX(ep.id);
-        div.style.left = px + "px";
-        div.innerHTML = '<span class="epoch-tag">' + ep.name + " · " + ep.era + "</span>";
-        epochLayer.appendChild(div);
-      });
-    }
-
-    // 建 SVG 节点与边
-    edges.forEach(function (e) {
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("class", "graph-edge");
-      if (!e.mutual) line.setAttribute("marker-end", "url(#arrow)");
-      e.el = line;
-      edgeLayer.appendChild(line);
-      // 标签
-      if (e.label) {
-        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        t.setAttribute("class", "edge-label");
-        t.textContent = e.label;
-        e.labelEl = t;
-        edgeLayer.appendChild(t);
-      }
-    });
-
-    nodes.forEach(function (n) {
-      const grp = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      grp.setAttribute("class", "graph-node");
-      grp.setAttribute("data-id", n.id);
-
-      const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      halo.setAttribute("class", "halo");
-      halo.setAttribute("r", n.r + 5);
-      halo.style.color = D.branches[n.branch].color;
-
-      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("class", "node-core");
-      c.setAttribute("r", n.r);
-      c.style.fill = D.branches[n.branch].color;
-      c.style.stroke = "rgba(15,14,19,0.9)";
-      c.style.strokeWidth = "2";
-
-      const nameT = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      nameT.setAttribute("class", "name");
-      nameT.setAttribute("dy", n.r + 16);
-      nameT.textContent = n.name;
-
-      const yearsT = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      yearsT.setAttribute("class", "years");
-      yearsT.setAttribute("dy", n.r + 29);
-      yearsT.textContent = n.years;
-
-      grp.appendChild(halo);
-      grp.appendChild(c);
-      grp.appendChild(nameT);
-      grp.appendChild(yearsT);
-
-      nodeLayer.appendChild(grp);
-      n.el = grp;
-      n.core = c;
-    });
-
-    /* ---------------- 力导向模拟 ---------------- */
-    let alpha = 1;
-    const alphaMin = 0.008;
-    const alphaDecay = 0.985;
-    const friction = 0.84;
-    const restLen = 128;
-    const kSpring = 0.022;
-    const kEpoch = 0.055;
-    const kCenter = 0.010;
-
-    function step() {
-      const repulse = 2600;
-
-      // 斥力
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const a = nodes[i], b = nodes[j];
-          let dx = b.x - a.x, dy = b.y - a.y;
-          let d2 = dx * dx + dy * dy;
-          if (d2 < 1) d2 = 1;
-          const d = Math.sqrt(d2);
-          let f = repulse / d2;
-          if (f > 30) f = 30;
-          const fx = (dx / d) * f, fy = (dy / d) * f;
-          a.vx -= fx; a.vy -= fy;
-          b.vx += fx; b.vy += fy;
-        }
-      }
-
-      // 弹簧
-      edges.forEach(function (e) {
-        const dx = e.target.x - e.source.x;
-        const dy = e.target.y - e.source.y;
-        const d = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
-        const f = (d - restLen) * kSpring;
-        const fx = (dx / d) * f, fy = (dy / d) * f;
-        e.source.vx += fx; e.source.vy += fy;
-        e.target.vx -= fx; e.target.vy -= fy;
-      });
-
-      // 时代引力 + 中心引力
-      nodes.forEach(function (n) {
-        n.vx += (epochX(n.epoch) - n.x) * kEpoch;
-        n.vy += (H / 2 - n.y) * kCenter;
-      });
-
-      // 积分
-      nodes.forEach(function (n) {
-        n.vx = (n.vx) * friction;
-        n.vy = (n.vy) * friction;
-        n.x += n.vx;
-        n.y += n.vy;
-      });
-
-      alpha *= alphaDecay;
-      if (alpha < alphaMin) alpha = alphaMin;
-
-      render();
-    }
-
-    function render() {
-      // 边
-      edges.forEach(function (e) {
-        const x1 = e.source.x, y1 = e.source.y;
-        const x2 = e.target.x, y2 = e.target.y;
-        e.el.setAttribute("x1", x1);
-        e.el.setAttribute("y1", y1);
-        e.el.setAttribute("x2", x2);
-        e.el.setAttribute("y2", y2);
-        if (e.labelEl) {
-          e.labelEl.setAttribute("x", (x1 + x2) / 2);
-          e.labelEl.setAttribute("y", (y1 + y2) / 2 - 6);
-        }
-      });
-      // 节点
-      nodes.forEach(function (n) {
-        n.el.setAttribute("transform", "translate(" + n.x + "," + n.y + ")");
-      });
-    }
-
-    /* ---------------- 缩放与平移 ---------------- */
+    let worldW = 1000, worldH = 600;
+    let lanes = [];
     const t = { x: 0, y: 0, k: 1 };
+
     function applyTransform() {
       g.setAttribute("transform", "translate(" + t.x + "," + t.y + ") scale(" + t.k + ")");
     }
-    applyTransform();
 
-    function zoomAt(sx, sy, factor) {
-      const k2 = clamp(t.k * factor, 0.35, 3.2);
-      const wx = (sx - t.x) / t.k;
-      const wy = (sy - t.y) / t.k;
+    function nodeFont(name) {
+      const L = name.length;
+      if (L <= 5) return 12.5;
+      if (L <= 7) return 11.5;
+      if (L <= 9) return 10.5;
+      return 9.5;
+    }
+
+    /* ---- 计算布局 ---- */
+    function layout() {
+      const groups = D.epochs.map(function (ep) {
+        return nodes.filter(function (n) { return n.epoch === ep.id; });
+      });
+      groups.forEach(function (grp) {
+        grp.sort(function (a, b) {
+          return BRANCH_ORDER.indexOf(a.branch) - BRANCH_ORDER.indexOf(b.branch);
+        });
+      });
+
+      let x = PAD;
+      let maxBlock = 0;
+      lanes = [];
+
+      D.epochs.forEach(function (ep, ei) {
+        const grp = groups[ei];
+        const n = grp.length;
+        const cols = Math.max(1, Math.ceil(n / MAX_ROWS));
+        const rows = Math.ceil(n / cols);
+        const blockH = rows * (CARD_H + GAP_Y) - GAP_Y;
+        if (blockH > maxBlock) maxBlock = blockH;
+        const laneW = cols * CARD_W + (cols - 1) * GAP_X;
+        lanes.push({ ep: ep, grp: grp, cols: cols, rows: rows, laneW: laneW, x0: x, blockH: blockH });
+        x += laneW + LANE_GAP;
+      });
+
+      worldW = x - LANE_GAP + PAD;
+      worldH = HEADER_H + PAD + maxBlock + PAD;
+
+      lanes.forEach(function (lane) {
+        const topY = HEADER_H + PAD + (maxBlock - lane.blockH) / 2;
+        lane.cy0 = topY;
+        lane.grp.forEach(function (node, i) {
+          const c = Math.floor(i / lane.rows);
+          const r = i % lane.rows;
+          node.cw = CARD_W;
+          node.ch = CARD_H;
+          node.cx = lane.x0 + c * (CARD_W + GAP_X) + CARD_W / 2;
+          node.cy = topY + r * (CARD_H + GAP_Y) + CARD_H / 2;
+        });
+      });
+    }
+
+    /* ---- 自适应缩放 ---- */
+    function fitView() {
+      const W = stage.clientWidth || 1000;
+      const H = stage.clientHeight || 620;
+      const k = Math.min((W - 28) / worldW, (H - 28) / worldH);
+      t.k = clamp(k, 0.2, 1.5);
+      t.x = (W - worldW * t.k) / 2;
+      t.y = (H - worldH * t.k) / 2;
+    }
+
+    /* ---- 渲染 ---- */
+    function render() {
+      edgeLayer.innerHTML = "";
+      nodeLayer.innerHTML = "";
+
+      // 泳道底纹
+      lanes.forEach(function (lane, idx) {
+        if (idx % 2 === 1) {
+          edgeLayer.appendChild(mk("rect", {
+            x: lane.x0 - LANE_GAP / 2 + 3,
+            y: HEADER_H - 8,
+            width: lane.laneW + LANE_GAP - 6,
+            height: worldH - HEADER_H - PAD + 16,
+            rx: 12,
+            fill: "rgba(255,255,255,0.016)"
+          }));
+        }
+      });
+
+      // 时代表头 + 分隔线
+      lanes.forEach(function (lane, idx) {
+        const cx = lane.x0 + lane.laneW / 2;
+        if (idx > 0) {
+          edgeLayer.appendChild(mk("line", {
+            x1: lane.x0 - LANE_GAP / 2, y1: HEADER_H - 14,
+            x2: lane.x0 - LANE_GAP / 2, y2: worldH - PAD + 4,
+            stroke: "rgba(255,255,255,0.055)", "stroke-dasharray": "3 9"
+          }));
+        }
+        const title = mk("text", { x: cx, y: 26, class: "lane-title", "text-anchor": "middle" });
+        title.textContent = lane.ep.name;
+        edgeLayer.appendChild(title);
+
+        const era = mk("text", { x: cx, y: 44, class: "lane-era", "text-anchor": "middle" });
+        era.textContent = lane.ep.era;
+        edgeLayer.appendChild(era);
+
+        edgeLayer.appendChild(mk("line", {
+          x1: cx - 22, y1: 53, x2: cx + 22, y2: 53,
+          stroke: "rgba(229,56,59,0.55)", "stroke-width": 2, "stroke-linecap": "round"
+        }));
+      });
+
+      // 连线（贝塞尔）
+      edges.forEach(function (e) {
+        const s = e.source, tgt = e.target;
+        let sx, tx, cc;
+        if (Math.abs(tgt.cx - s.cx) < 1) {
+          // 同列：绕右侧回环
+          sx = s.cx + s.cw / 2;
+          tx = tgt.cx + tgt.cw / 2;
+          cc = 52;
+        } else {
+          const forward = tgt.cx > s.cx;
+          sx = forward ? s.cx + s.cw / 2 : s.cx - s.cw / 2;
+          tx = forward ? tgt.cx - tgt.cw / 2 : tgt.cx + tgt.cw / 2;
+          const dx = Math.abs(tx - sx);
+          cc = Math.max(34, dx * 0.42) * (forward ? 1 : -1);
+        }
+        const sy = s.cy, ty = tgt.cy;
+        const c1x = sx + cc, c2x = tx - cc;
+
+        const path = mk("path", {
+          class: "graph-edge",
+          d: "M" + sx + "," + sy + " C" + c1x + "," + sy + " " + c2x + "," + ty + " " + tx + "," + ty,
+          fill: "none"
+        });
+        if (!e.mutual) path.setAttribute("marker-end", "url(#arrow)");
+        e.el = path;
+        edgeLayer.appendChild(path);
+
+        if (e.label) {
+          const lab = mk("text", {
+            class: "edge-label",
+            x: (sx + 3 * c1x + 3 * c2x + tx) / 8,
+            y: (sy + ty) / 2 - 5,
+            "text-anchor": "middle"
+          });
+          lab.textContent = e.label;
+          e.labelEl = lab;
+          edgeLayer.appendChild(lab);
+        }
+      });
+
+      // 卡片节点
+      nodes.forEach(function (n) {
+        const b = D.branches[n.branch];
+        const grp = mk("g", {
+          class: "graph-node",
+          "data-id": n.id,
+          transform: "translate(" + n.cx + "," + n.cy + ")"
+        });
+        grp.style.color = b.color;
+
+        grp.appendChild(mk("rect", {
+          class: "card",
+          x: -n.cw / 2, y: -n.ch / 2, width: n.cw, height: n.ch, rx: 9,
+          fill: hexA(b.color, 0.13), stroke: hexA(b.color, 0.8), "stroke-width": 1.4
+        }));
+        grp.appendChild(mk("rect", {
+          x: -n.cw / 2 + 3, y: -n.ch / 2 + 8, width: 3, height: n.ch - 16, rx: 1.5, fill: b.color
+        }));
+
+        const nameT = mk("text", {
+          class: "card-name", x: 3, y: -1,
+          "text-anchor": "middle", "font-size": nodeFont(n.name)
+        });
+        nameT.textContent = n.name;
+        grp.appendChild(nameT);
+
+        const yearsT = mk("text", { class: "card-years", x: 3, y: 13, "text-anchor": "middle" });
+        yearsT.textContent = n.years;
+        grp.appendChild(yearsT);
+
+        nodeLayer.appendChild(grp);
+      });
+    }
+
+    /* ---- 缩放 ---- */
+    svg.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const k2 = clamp(t.k * (e.deltaY < 0 ? 1.12 : 0.9), 0.2, 4);
+      const wx = (sx - t.x) / t.k, wy = (sy - t.y) / t.k;
       t.k = k2;
       t.x = sx - wx * k2;
       t.y = sy - wy * k2;
       applyTransform();
-    }
-
-    svg.addEventListener("wheel", function (e) {
-      e.preventDefault();
-      const rect = svg.getBoundingClientRect();
-      zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 1.12 : 0.9);
     }, { passive: false });
 
-    // 平移
-    let panning = false, panX = 0, panY = 0;
+    /* ---- 平移 ---- */
+    let isPan = false, panX = 0, panY = 0;
     svg.addEventListener("pointerdown", function (e) {
-      if (e.target === svg || e.target.classList.contains("epoch-band")) {
-        panning = true;
-        panX = e.clientX; panY = e.clientY;
+      if (e.target === svg) {
+        isPan = true; panX = e.clientX; panY = e.clientY;
         svg.classList.add("grabbing");
         svg.setPointerCapture(e.pointerId);
       }
     });
     svg.addEventListener("pointermove", function (e) {
-      if (panning) {
-        t.x += e.clientX - panX;
-        t.y += e.clientY - panY;
-        panX = e.clientX; panY = e.clientY;
-        applyTransform();
-      }
+      if (!isPan) return;
+      t.x += e.clientX - panX;
+      t.y += e.clientY - panY;
+      panX = e.clientX; panY = e.clientY;
+      applyTransform();
     });
     svg.addEventListener("pointerup", function () {
-      panning = false;
+      isPan = false;
       svg.classList.remove("grabbing");
     });
 
-    // 节点拖拽
-    let dragNode = null;
-    nodeLayer.addEventListener("pointerdown", function (e) {
-      const grp = e.target.closest(".graph-node");
-      if (!grp) return;
-      dragNode = nodeMap[grp.getAttribute("data-id")];
-      svg.setPointerCapture(e.pointerId);
-      svg.classList.add("grabbing");
-      e.stopPropagation();
-    });
-    svg.addEventListener("pointermove", function (e) {
-      if (!dragNode) return;
-      const rect = svg.getBoundingClientRect();
-      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-      dragNode.x = (sx - t.x) / t.k;
-      dragNode.y = (sy - t.y) / t.k;
-      dragNode.vx = 0; dragNode.vy = 0;
-      alpha = 0.5;
-      render();
-    });
-    svg.addEventListener("pointerup", function () {
-      dragNode = null;
-    });
-
-    /* ---------------- 选中与详情 ---------------- */
-    let selected = null;
-    function select(id) {
-      selected = id;
-      $$(".graph-node", nodeLayer).forEach(function (grp) {
-        grp.classList.toggle("selected", grp.getAttribute("data-id") === id);
-      });
-      showDetail(id);
-    }
-
-    function showDetail(id) {
-      const n = nodeMap[id];
-      if (!n) return;
-      detailCard.innerHTML = "";
-      const b = D.branches[n.branch];
-
-      const close = document.createElement("button");
-      close.className = "close";
-      close.textContent = "×";
-      close.addEventListener("click", function () { hideDetail(); });
-      detailCard.appendChild(close);
-
-      const branchTag = document.createElement("span");
-      branchTag.className = "dc-branch";
-      branchTag.style.background = b.color;
-      branchTag.textContent = b.name;
-      detailCard.appendChild(branchTag);
-
-      const h3 = document.createElement("h3");
-      h3.textContent = n.name;
-      detailCard.appendChild(h3);
-
-      const years = document.createElement("div");
-      years.className = "dc-years";
-      years.textContent = n.years + " · " + (n.role || "");
-      detailCard.appendChild(years);
-
-      const desc = document.createElement("div");
-      desc.className = "dc-desc";
-      desc.textContent = n.desc;
-      detailCard.appendChild(desc);
-
-      const works = document.createElement("div");
-      works.className = "dc-works";
-      works.innerHTML = "<h4>代表著作</h4>" + (n.works || []).map(function (w) {
-        return '<div class="work">《' + w + "》</div>";
-      }).join("");
-      detailCard.appendChild(works);
-
-      const link = document.createElement("a");
-      link.className = "dc-link";
-      link.href = n.url || D.source.url;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.textContent = "在中文马克思主义文库中查阅 ↗";
-      detailCard.appendChild(link);
-
-      detailCard.classList.add("show");
-    }
-
-    function hideDetail() {
-      detailCard.classList.remove("show");
-      selected = null;
-      $$(".graph-node", nodeLayer).forEach(function (g2) { g2.classList.remove("selected"); });
-    }
-
-    nodeLayer.addEventListener("click", function (e) {
-      const grp = e.target.closest(".graph-node");
-      if (!grp) return;
-      select(grp.getAttribute("data-id"));
-    });
-
-    // 悬停高亮相邻边
+    /* ---- 悬停高亮 ---- */
     nodeLayer.addEventListener("pointerover", function (e) {
       const grp = e.target.closest(".graph-node");
       if (!grp) return;
@@ -375,43 +304,62 @@
       edges.forEach(function (ed) {
         const on = ed.source.id === id || ed.target.id === id;
         ed.el.classList.toggle("highlighted", on);
+        ed.el.classList.toggle("dimmed", !on);
+        if (ed.labelEl) ed.labelEl.classList.toggle("show", on);
       });
     });
     nodeLayer.addEventListener("pointerout", function () {
-      edges.forEach(function (ed) { ed.el.classList.remove("highlighted"); });
+      edges.forEach(function (ed) {
+        ed.el.classList.remove("highlighted");
+        ed.el.classList.remove("dimmed");
+        if (ed.labelEl) ed.labelEl.classList.remove("show");
+      });
     });
 
-    /* ---------------- 响应式 ---------------- */
-    let resizeTimer;
-    function onResize() {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        W = stage.clientWidth || 900;
-        H = stage.clientHeight || 600;
-        renderEpochBands();
-        alpha = 0.6;
-      }, 120);
-    }
-    window.addEventListener("resize", onResize);
+    /* ---- 点击详情 ---- */
+    nodeLayer.addEventListener("click", function (e) {
+      const grp = e.target.closest(".graph-node");
+      if (!grp) return;
+      const n = nodeMap[grp.getAttribute("data-id")];
+      if (n) openNodeModal(n);
+    });
 
-    /* ---------------- 启动 ---------------- */
-    renderEpochBands();
-    let frames = 0;
-    function loop() {
-      step();
-      frames++;
-      // 渲染若干帧后停止高频模拟，保留轻量稳定
-      if (frames < 900 || dragNode) {
-        requestAnimationFrame(loop);
-      } else {
-        // 低频保温
-        setTimeout(function () {
-          alpha = 0.05;
-          requestAnimationFrame(loop);
-        }, 800);
-      }
+    /* ---- 响应式 ---- */
+    let rt;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        layout();
+        fitView();
+        render();
+        applyTransform();
+      }, 160);
+    });
+
+    /* ---- 启动 ---- */
+    layout();
+    fitView();
+    applyTransform();
+    render();
+  }
+
+  /* ============================ 节点详情弹窗 ============================ */
+  function openNodeModal(n) {
+    const modal = $("#modal");
+    const b = D.branches[n.branch];
+    $("#modal-country").textContent = b.name;
+    $("#modal-name").textContent = n.name;
+    $("#modal-years").textContent = n.years + (n.role ? " · " + n.role : "");
+    $("#modal-desc").textContent = n.desc;
+    $("#modal-works").textContent = (n.works || []).map(fmtWork).join("、");
+    const link = $("#modal-link");
+    if (link) {
+      link.href = n.url || D.source.url;
+      link.textContent = "在中文马克思主义文库中查阅 ↗";
+      link.style.display = "inline-block";
     }
-    loop();
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
   }
 
   /* ============================ 国家名录 ============================ */
@@ -447,7 +395,7 @@
             '<span class="figure-school">' + f.school + "</span>" +
           "</div>" +
           '<div class="figure-desc">' + f.desc + "</div>" +
-          '<div class="figure-works"><b>代表作：</b>' + (f.works || []).map(function (w) { return "《" + w + "》"; }).join("、") + "</div>";
+          '<div class="figure-works"><b>代表作：</b>' + (f.works || []).map(fmtWork).join("、") + "</div>";
         item.addEventListener("click", function () { openFigureModal(c, f); });
         list.appendChild(item);
       });
@@ -457,7 +405,6 @@
 
     countEl.textContent = "共 " + D.countries.length + " 个国家/地区 · " + total + " 位马克思主义者";
 
-    // 检索
     const input = $("#country-search");
     input.addEventListener("input", function () {
       const q = input.value.trim().toLowerCase();
@@ -481,7 +428,9 @@
     $("#modal-name").textContent = f.name;
     $("#modal-years").textContent = f.years + " · " + f.school;
     $("#modal-desc").textContent = f.desc;
-    $("#modal-works").textContent = (f.works || []).map(function (w) { return "《" + w + "》"; }).join("、");
+    $("#modal-works").textContent = (f.works || []).map(fmtWork).join("、");
+    const link = $("#modal-link");
+    if (link) link.style.display = "none";
     modal.classList.add("show");
     document.body.style.overflow = "hidden";
   }
@@ -497,7 +446,8 @@
     $("#total-nodes").textContent = D.nodes.length;
     $("#total-edges").textContent = D.edges.length;
     $("#total-countries").textContent = D.countries.length;
-    let fcount = 0; D.countries.forEach(function (c) { fcount += c.figures.length; });
+    let fcount = 0;
+    D.countries.forEach(function (c) { fcount += c.figures.length; });
     $("#total-figures").textContent = fcount;
     $("#source-link").href = D.source.url;
     $("#source-link").textContent = D.source.title;
@@ -507,12 +457,13 @@
     buildCountries();
 
     $("#modal-close").addEventListener("click", closeModal);
-    $("#modal").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+    $("#modal").addEventListener("click", function (e) {
+      if (e.target === this) closeModal();
+    });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeModal(); hideDetailSafe(); }
+      if (e.key === "Escape") closeModal();
     });
 
-    // 平滑滚动导航
     $$(".nav-links a").forEach(function (a) {
       a.addEventListener("click", function (e) {
         const id = a.getAttribute("href");
@@ -524,9 +475,4 @@
       });
     });
   });
-
-  function hideDetailSafe() {
-    const dc = $("#detail-card");
-    if (dc) dc.classList.remove("show");
-  }
 })();

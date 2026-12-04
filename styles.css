@@ -307,7 +307,10 @@ section { position: relative; z-index: 1; }
     radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,0.03), transparent 70%),
     var(--panel);
   overflow: hidden;
-  height: clamp(560px, 74vh, 820px);
+  width: 100%;
+  aspect-ratio: 2.05 / 1;
+  min-height: 520px;
+  max-height: 760px;
 }
 
 #graph-svg {
@@ -321,65 +324,80 @@ section { position: relative; z-index: 1; }
 #graph-svg.grabbing { cursor: grabbing; }
 
 .graph-edge {
-  stroke: rgba(255, 255, 255, 0.16);
-  stroke-width: 1.4;
-  transition: stroke 0.18s ease, stroke-width 0.18s ease;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1.2;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
 }
 
 .graph-edge.highlighted {
-  stroke: var(--gold-soft);
-  stroke-width: 2.4;
+  stroke: rgba(230, 192, 107, 0.95);
+  stroke-width: 2.1;
 }
 
-.graph-node circle {
+.graph-edge.dimmed {
+  opacity: 0.08;
+}
+
+.graph-node {
   cursor: pointer;
-  transition: r 0.18s ease;
 }
 
-.graph-node .halo {
-  fill: none;
-  stroke-width: 0;
+.graph-node .card {
+  transition: filter 0.18s ease, stroke-width 0.18s ease;
 }
 
-.graph-node:hover .halo,
-.graph-node.selected .halo {
-  stroke: currentColor;
-  stroke-width: 3px;
-  opacity: 0.5;
+.graph-node:hover .card {
+  filter: brightness(1.35) drop-shadow(0 0 10px rgba(255, 255, 255, 0.12));
+  stroke-width: 2.2;
 }
 
-.graph-node text.name {
-  font-size: 12px;
-  fill: var(--text);
+.graph-node.selected .card {
+  stroke-width: 2.6;
+}
+
+.card-name {
+  fill: var(--cream);
   font-family: var(--sans);
+  font-weight: 700;
   pointer-events: none;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 3px;
 }
 
-.graph-node text.years {
-  font-size: 10px;
-  fill: var(--text-faint);
-  font-family: var(--sans);
+.card-years {
+  fill: rgba(236, 231, 221, 0.52);
+  font-size: 9px;
+  font-family: var(--mono);
   pointer-events: none;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 2.5px;
 }
 
 .edge-label {
-  font-size: 9.5px;
-  fill: var(--text-faint);
+  font-size: 9px;
+  fill: rgba(236, 231, 221, 0.85);
   font-family: var(--sans);
   pointer-events: none;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: var(--bg);
+  stroke: #14121a;
   stroke-width: 3px;
-  opacity: 0.85;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.edge-label.show {
+  opacity: 1;
+}
+
+.lane-title {
+  font-family: var(--serif);
+  font-size: 15.5px;
+  fill: var(--cream);
+  letter-spacing: 0.05em;
+}
+
+.lane-era {
+  font-size: 9.5px;
+  fill: rgba(236, 231, 221, 0.42);
+  font-family: var(--sans);
+  letter-spacing: 0.05em;
 }
 
 .epoch-band {
@@ -807,6 +825,20 @@ section { position: relative; z-index: 1; }
   font-size: 13.5px;
   color: var(--text);
 }
+
+.modal-link {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 12.5px;
+  color: var(--gold-soft);
+  text-decoration: none;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.modal-link:hover { background: rgba(212, 175, 55, 0.1); }
 
 /* ------------------------------ 页脚 ------------------------------ */
 footer {

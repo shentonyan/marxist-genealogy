@@ -43,13 +43,13 @@
       <div class="section-head">
         <div class="kicker">Lineage · 传承关联图</div>
         <h2>思想传承谱系</h2>
-        <p>节点代表马克思主义思想史上的重要人物，连线表示师承与思想影响。拖动节点、滚轮缩放、点击人物查看详情。</p>
+        <p>节点代表马克思主义思想史上的重要人物，连线表示师承与思想影响。拖拽平移、滚轮缩放、悬停高亮，点击人物查看详情。</p>
       </div>
 
       <div class="graph-toolbar">
         <div class="legend" id="graph-legend"></div>
         <div class="graph-hints">
-          <span>拖拽节点</span><span>滚轮缩放</span><span>点击查看详情</span>
+          <span>拖拽平移</span><span>滚轮缩放</span><span>悬停高亮</span><span>点击详情</span>
         </div>
       </div>
 
@@ -61,8 +61,7 @@
             <g id="graph-nodes"></g>
           </g>
         </svg>
-        <div id="epoch-bands"></div>
-        <aside class="detail-card" id="detail-card"></aside>
+
       </div>
     </div>
   </section>
@@ -145,6 +144,7 @@
       <p class="modal-desc" id="modal-desc"></p>
       <div class="modal-works-label">代表作</div>
       <div class="modal-works" id="modal-works"></div>
+      <a class="modal-link" id="modal-link" target="_blank" rel="noopener"></a>
     </div>
   </div>
 
