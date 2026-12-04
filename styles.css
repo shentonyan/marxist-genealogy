@@ -12,8 +12,8 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.14);
   --text: #ece7dd;
-  --text-dim: #a9a39a;
-  --text-faint: #7a746b;
+  --text-dim: #b8b1a5;
+  --text-faint: #8b847a;
   --red: #e5383b;
   --red-deep: #a4161a;
   --red-glow: rgba(229, 56, 59, 0.35);
@@ -664,9 +664,9 @@ section { position: relative; z-index: 1; }
 
 .figure-desc {
   margin-top: 5px;
-  font-size: 12.8px;
+  font-size: 13.2px;
   color: var(--text-dim);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .figure-works {
