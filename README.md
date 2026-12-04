@@ -10,6 +10,8 @@
 
 ![生平年表（甘特图）](docs/preview-gantt.png)
 
+![悬停聚焦：金色箭头与关系标签](docs/preview-hover.png)
+
 ---
 
 ## ✨ 功能特性
