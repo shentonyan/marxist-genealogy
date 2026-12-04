@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>马克思主义者的传承 · 谱系与名录</title>
+  <meta name="description" content="依据中文马克思主义文库（Marxists Internet Archive）资料整理的马克思主义者传承谱系图，以及各国马克思主义者名录。" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,2 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35' fill='%23e5383b'/%3E%3C/svg%3E" />
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand"><span class="star"></span> 马克思主义者的传承</div>
+    <nav class="nav-links">
+      <a href="#graph">传承谱系</a>
+      <a href="#countries">各国名录</a>
+      <a href="#about">关于</a>
+    </nav>
+  </header>
+
+  <!-- 主标题 -->
+  <section class="hero">
+    <div class="hero-star"></div>
+    <div class="hero-eyebrow">Marxists Internet Archive · 中文文库</div>
+    <h1>马克思主义者的<br /><span class="accent">传承</span>与<span class="accent">谱系</span></h1>
+    <p class="subtitle">
+      从黑格尔与古典经济学，到马克思、恩格斯奠基，再到列宁主义、毛泽东思想、西方马克思主义与第三世界解放运动——
+      一张图，看尽思想的薪火相传。
+    </p>
+    <div class="meta">
+      <span>📚 数据来源：中文马克思主义文库</span>
+      <span>🧭 5 个时代分期</span>
+      <span>🌐 25+ 个国家与地区</span>
+    </div>
+    <div class="scroll-hint">向下探索</div>
+  </section>
+
+  <!-- 传承图谱 -->
+  <section id="graph" class="graph-section">
+    <div class="section-wrap">
+      <div class="section-head">
+        <div class="kicker">Lineage · 传承关联图</div>
+        <h2>思想传承谱系</h2>
+        <p>节点代表马克思主义思想史上的重要人物，连线表示师承与思想影响。拖动节点、滚轮缩放、点击人物查看详情。</p>
+      </div>
+
+      <div class="graph-toolbar">
+        <div class="legend" id="graph-legend"></div>
+        <div class="graph-hints">
+          <span>拖拽节点</span><span>滚轮缩放</span><span>点击查看详情</span>
+        </div>
+      </div>
+
+      <div class="graph-stage" id="graph-stage">
+        <svg id="graph-svg" preserveAspectRatio="xMidYMid meet">
+          <defs></defs>
+          <g id="graph-g">
+            <g id="graph-edges"></g>
+            <g id="graph-nodes"></g>
+          </g>
+        </svg>
+        <div id="epoch-bands"></div>
+        <aside class="detail-card" id="detail-card"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 各国名录 -->
+  <section id="countries">
+    <div class="section-wrap">
+      <div class="section-head">
+        <div class="kicker">By Country · 各国名录</div>
+        <h2>各国的马克思主义者</h2>
+        <p>按国家与地区整理的代表性马克思主义者，可按人名、流派或著作关键词检索。</p>
+      </div>
+
+      <div class="countries-controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="country-search" type="text" placeholder="搜索人名、国家、流派或著作…" autocomplete="off" />
+        </div>
+        <div class="country-count" id="country-count"></div>
+      </div>
+
+      <div class="countries-grid" id="countries-grid"></div>
+    </div>
+  </section>
+
+  <!-- 关于 -->
+  <section id="about">
+    <div class="section-wrap">
+      <div class="section-head">
+        <div class="kicker">About · 关于本项目</div>
+        <h2>关于这份资料</h2>
+      </div>
+      <div class="about-cards">
+        <div class="about-card">
+          <div class="num" id="total-nodes">—</div>
+          <h3>谱系节点</h3>
+          <p>传承图谱中收录的重要思想人物，覆盖从思想源头到当代的完整脉络。</p>
+        </div>
+        <div class="about-card">
+          <div class="num" id="total-edges">—</div>
+          <h3>传承连线</h3>
+          <p>师承与思想影响关系，勾勒出不同流派之间的渊源与分野。</p>
+        </div>
+        <div class="about-card">
+          <div class="num" id="total-countries">—</div>
+          <h3>国家与地区</h3>
+          <p>名录覆盖的国家与地区，展现马克思主义在全球的传播与本土化。</p>
+        </div>
+        <div class="about-card">
+          <div class="num" id="total-figures">—</div>
+          <h3>收录人物</h3>
+          <p>各国名录中收录的代表性马克思主义者总人数。</p>
+        </div>
+      </div>
+
+      <div class="source-note">
+        <strong>数据来源与说明：</strong>本页面的人物生卒、师承关系与思想流派，依据
+        <a id="source-link" href="https://www.marxists.org/chinese/" target="_blank" rel="noopener">中文马克思主义文库</a>
+        （Marxists Internet Archive 中文站）馆藏，并结合通行马克思主义思想史整理，仅供学习与研究展示之用。
+        人物链接指向文库对应作者页，如遇变动请以文库为准。
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="star-row">
+      <span class="mini-star"></span><span class="mini-star"></span><span class="mini-star"></span><span class="mini-star"></span><span class="mini-star"></span>
+    </div>
+    <p>马克思主义者的传承 · 谱系与名录 —— 依据中文马克思主义文库整理</p>
+    <p style="margin-top:6px;">数据来源：<a href="https://www.marxists.org/chinese/" target="_blank" rel="noopener">marxists.org/chinese</a></p>
+  </footer>
+
+  <!-- 人物详情弹窗 -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close">×</button>
+      <div class="modal-country" id="modal-country"></div>
+      <h3 id="modal-name"></h3>
+      <div class="modal-years" id="modal-years"></div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-works-label">代表作</div>
+      <div class="modal-works" id="modal-works"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
