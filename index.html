@@ -15,6 +15,7 @@
     <div class="brand"><span class="star"></span> 马克思主义者的传承</div>
     <nav class="nav-links">
       <a href="#graph">传承谱系</a>
+      <a href="#gantt">生平年表</a>
       <a href="#countries">各国名录</a>
       <a href="#about">关于</a>
     </nav>
@@ -67,6 +68,21 @@
           <button id="zoom-fit" title="适应屏幕">⤢</button>
           <button id="zoom-full" title="全屏查看">全</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 生平年表 -->
+  <section id="gantt">
+    <div class="section-wrap">
+      <div class="section-head">
+        <div class="kicker">Timeline · 生平年表</div>
+        <h2>生命的刻度</h2>
+        <p>以甘特图呈现谱系人物的生卒时间，按出生年份排列；柱体颜色对应其思想流派，悬停查看、点击打开详情。</p>
+      </div>
+      <div class="gantt-legend" id="gantt-legend"></div>
+      <div class="gantt-wrap" id="gantt-wrap">
+        <svg id="gantt-svg" role="img" aria-label="马克思主义者生平甘特图"></svg>
       </div>
     </div>
   </section>

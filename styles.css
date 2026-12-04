@@ -364,8 +364,8 @@ section { position: relative; z-index: 1; }
 }
 
 .card-years {
-  fill: rgba(236, 231, 221, 0.52);
-  font-size: 9px;
+  fill: rgba(236, 231, 221, 0.62);
+  font-size: 10px;
   font-family: var(--mono);
   pointer-events: none;
 }
@@ -389,14 +389,14 @@ section { position: relative; z-index: 1; }
 
 .lane-title {
   font-family: var(--serif);
-  font-size: 15.5px;
+  font-size: 16.5px;
   fill: var(--cream);
   letter-spacing: 0.05em;
 }
 
 .lane-era {
-  font-size: 9.5px;
-  fill: rgba(236, 231, 221, 0.42);
+  font-size: 10px;
+  fill: rgba(236, 231, 221, 0.45);
   font-family: var(--sans);
   letter-spacing: 0.05em;
 }
@@ -983,6 +983,59 @@ footer { font-family: var(--sans); }
   border: none;
   border-radius: 0;
   background: var(--bg);
+}
+
+/* ==================== 生平年表（甘特图） ==================== */
+.gantt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  justify-content: center;
+  margin: -26px 0 20px;
+}
+
+.gantt-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 8px 6px 6px;
+  overflow-x: auto;
+}
+
+#gantt-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gantt-row { cursor: pointer; }
+
+.gantt-row .gantt-bg {
+  transition: fill 0.15s ease;
+}
+
+.gantt-row:hover .gantt-bg { fill: rgba(255, 255, 255, 0.05); }
+
+.gantt-row .gantt-bar { transition: filter 0.15s ease; }
+
+.gantt-row:hover .gantt-bar { filter: brightness(1.25); }
+
+.gantt-name {
+  font-family: var(--hei);
+  font-size: 10.5px;
+  fill: var(--cream);
+}
+
+.gantt-years {
+  font-family: var(--mono);
+  font-size: 9px;
+  fill: var(--text-faint);
+}
+
+.gantt-tick {
+  font-family: var(--mono);
+  font-size: 9px;
+  fill: var(--text-faint);
 }
 
 /* ==================== 人物关系列表 ==================== */

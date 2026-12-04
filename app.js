@@ -52,9 +52,12 @@
 
   /* ============================ 图例 ============================ */
   function buildLegend() {
-    $("#graph-legend").innerHTML = Object.values(D.branches).map(function (b) {
+    const html = Object.values(D.branches).map(function (b) {
       return '<span class="legend-item"><span class="legend-dot" style="background:' + b.color + '"></span>' + b.name + "</span>";
     }).join("");
+    $("#graph-legend").innerHTML = html;
+    const gl = $("#gantt-legend");
+    if (gl) gl.innerHTML = html;
   }
 
   /* ============================ 图谱：时代泳道 + 卡片 ============================ */
@@ -84,8 +87,8 @@
     });
 
     // 版式常量
-    const CARD_W = 142, CARD_H = 46, GAP_Y = 10, GAP_X = 16;
-    const LANE_GAP = 46, HEADER_H = 66, PAD = 26, MAX_ROWS = 9;
+    const CARD_W = 146, CARD_H = 48, GAP_Y = 12, GAP_X = 16;
+    const LANE_GAP = 44, HEADER_H = 66, PAD = 26, MAX_ROWS = 9;
 
     let worldW = 1000, worldH = 600;
     let lanes = [];
@@ -97,10 +100,10 @@
 
     function nodeFont(name) {
       const L = name.length;
-      if (L <= 5) return 12.5;
-      if (L <= 7) return 11.5;
-      if (L <= 9) return 10.5;
-      return 9.5;
+      if (L <= 5) return 14;
+      if (L <= 7) return 13;
+      if (L <= 9) return 12;
+      return 11;
     }
 
     /* ---- 重心排序：按相邻时代邻居的位置重排泳道，减少连线交叉 ---- */
@@ -198,20 +201,6 @@
     function render() {
       edgeLayer.innerHTML = "";
       nodeLayer.innerHTML = "";
-
-      // 泳道底纹
-      lanes.forEach(function (lane, idx) {
-        if (idx % 2 === 1) {
-          edgeLayer.appendChild(mk("rect", {
-            x: lane.x0 - LANE_GAP / 2 + 3,
-            y: HEADER_H - 8,
-            width: lane.laneW + LANE_GAP - 6,
-            height: worldH - HEADER_H - PAD + 16,
-            rx: 12,
-            fill: "rgba(255,255,255,0.016)"
-          }));
-        }
-      });
 
       // 时代表头 + 分隔线
       lanes.forEach(function (lane, idx) {
@@ -578,6 +567,98 @@
     });
   }
 
+  /* ============================ 生平甘特图 ============================ */
+  function buildGantt() {
+    const wrap = $("#gantt-wrap");
+    const svg = $("#gantt-svg");
+    if (!wrap || !svg) return;
+
+    const rows = D.nodes.map(function (n) {
+      const nums = (n.years || "").match(/\d{4}/g);
+      if (!nums || !nums.length) return null;
+      const birth = parseInt(nums[0], 10);
+      const death = nums.length > 1 ? parseInt(nums[1], 10) : 2026;
+      return { n: n, birth: birth, death: death };
+    }).filter(Boolean).sort(function (a, b) {
+      return a.birth - b.birth;
+    });
+
+    const W = Math.max(560, (wrap.clientWidth || 1000) - 12);
+    const labelW = W < 760 ? 120 : 200;
+    const plotW = W - labelW - 18;
+    const rowH = 18;
+    const topPad = 46;
+    const H = topPad + rows.length * rowH + 14;
+    const yearMin = 1720, yearMax = 2030;
+    const xOf = function (y) {
+      return labelW + ((y - yearMin) / (yearMax - yearMin)) * plotW;
+    };
+
+    function mkG(tag, attrs) {
+      const el = document.createElementNS(NS, tag);
+      if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    }
+
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = "";
+
+    // 年份刻度与网格
+    for (let yr = 1740; yr <= 2020; yr += 20) {
+      const gx = xOf(yr);
+      svg.appendChild(mkG("line", {
+        x1: gx, y1: topPad - 10, x2: gx, y2: H - 6,
+        stroke: "rgba(255,255,255,0.055)"
+      }));
+      const tk = mkG("text", { x: gx, y: topPad - 18, "text-anchor": "middle", class: "gantt-tick" });
+      tk.textContent = yr;
+      svg.appendChild(tk);
+    }
+    svg.appendChild(mkG("line", {
+      x1: labelW, y1: topPad - 8, x2: W - 16, y2: topPad - 8,
+      stroke: "rgba(255,255,255,0.16)"
+    }));
+
+    // 每人生平条
+    rows.forEach(function (row, i) {
+      const y0 = topPad + i * rowH;
+      const b = D.branches[row.n.branch];
+      const g = mkG("g", { class: "gantt-row" });
+
+      g.appendChild(mkG("rect", {
+        class: "gantt-bg", x: 0, y: y0, width: W, height: rowH,
+        fill: i % 2 === 0 ? "rgba(255,255,255,0.014)" : "transparent"
+      }));
+
+      const bx1 = xOf(row.birth);
+      const bx2 = Math.max(xOf(row.death), bx1 + 4);
+      g.appendChild(mkG("rect", {
+        class: "gantt-bar",
+        x: bx1, y: y0 + 4, width: bx2 - bx1, height: rowH - 8, rx: 3,
+        fill: b.color, "fill-opacity": 0.9
+      }));
+      g.appendChild(mkG("circle", {
+        cx: bx1, cy: y0 + rowH / 2, r: 2.4,
+        fill: "#14121a", stroke: b.color, "stroke-width": 1.4
+      }));
+
+      const nm = mkG("text", { x: 12, y: y0 + 13, class: "gantt-name" });
+      nm.textContent = row.n.name;
+      g.appendChild(nm);
+
+      const yr = mkG("text", { x: labelW - 8, y: y0 + 13, "text-anchor": "end", class: "gantt-years" });
+      yr.textContent = row.n.years;
+      g.appendChild(yr);
+
+      const tip = mkG("title", {});
+      tip.textContent = row.n.name + "（" + row.n.years + "）· " + b.name;
+      g.appendChild(tip);
+
+      g.addEventListener("click", function () { openNodeModal(row.n); });
+      svg.appendChild(g);
+    });
+  }
+
   /* ============================ 弹窗 ============================ */
   function openFigureModal(country, f) {
     const modal = $("#modal");
@@ -616,6 +697,7 @@
 
     buildLegend();
     buildGraph();
+    buildGantt();
     buildCountries();
 
     $("#modal-close").addEventListener("click", closeModal);
@@ -635,6 +717,13 @@
           if (target) target.scrollIntoView({ behavior: "smooth" });
         }
       });
+    });
+
+    // 甘特图随窗口宽度重绘
+    let ganttTimer;
+    window.addEventListener("resize", function () {
+      clearTimeout(ganttTimer);
+      ganttTimer = setTimeout(buildGantt, 200);
     });
   });
 })();
