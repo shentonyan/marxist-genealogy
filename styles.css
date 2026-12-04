@@ -20,9 +20,10 @@
   --gold: #d4af37;
   --gold-soft: #e6c06b;
   --cream: #f5efe0;
-  --serif: "Georgia", "Times New Roman", "STSong", "SimSun", "Songti SC", serif;
-  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
-  --mono: "SFMono-Regular", "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+  --serif: "方正小标宋简体", "FZXiaoBiaoSong-B05S", "华文中宋", "STZhongsong", "宋体", "SimSun", serif;
+  --sans: "仿宋_GB2312", "FangSong_GB2312", "仿宋", "FangSong", "STFangsong", "宋体", "SimSun", serif;
+  --mono: "楷体_GB2312", "KaiTi_GB2312", "楷体", "KaiTi", "STKaiti", serif;
+  --hei: "黑体", "SimHei", "Heiti SC", "Microsoft YaHei", sans-serif;
   --maxw: 1280px;
   --radius: 14px;
 }
@@ -876,6 +877,130 @@ footer a:hover { color: var(--cream); }
   .detail-card { top: auto; bottom: 12px; right: 12px; width: calc(100% - 24px); }
   .section-wrap { padding-top: 64px; padding-bottom: 64px; }
   .countries-grid { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+ * 公文字体体系：标题=小标宋 / 正文=仿宋 / 强调=黑体 / 数字=楷体
+ * ===================================================================== */
+body { font-family: var(--sans); }
+
+.hero h1,
+.section-head h2,
+.brand,
+.country-name,
+.lane-title,
+.modal-box h3,
+.about-card .num {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.nav-links a,
+.hero-eyebrow,
+.kicker,
+.legend-item,
+.graph-hints,
+.country-count,
+.country-count-num,
+.country-code,
+.card-name,
+.edge-label,
+.figure-name,
+.figure-school,
+.modal-country,
+.about-card h3,
+.source-note strong,
+.figure-works b {
+  font-family: var(--hei);
+}
+
+.card-name,
+.figure-name { font-weight: 500; }
+
+.card-years,
+.figure-years,
+.lane-era,
+.modal-years,
+.hero .meta,
+.hero .meta span,
+.dc-years { font-family: var(--mono); }
+
+.figure-desc,
+.figure-works,
+.modal-desc,
+.modal-works,
+.section-head p,
+.hero .subtitle,
+.source-note,
+footer { font-family: var(--sans); }
+
+/* ==================== 悬停聚焦 ==================== */
+.graph-node { transition: opacity 0.18s ease; }
+.graph-node.muted { opacity: 0.16; }
+
+.graph-edge { stroke: var(--ec, rgba(255, 255, 255, 0.11)); }
+.graph-edge.highlighted { stroke: rgba(230, 192, 107, 0.95); stroke-width: 2.2; }
+.graph-edge.dimmed { opacity: 0.06; }
+
+/* ==================== 缩放控件 ==================== */
+.graph-zoom {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 6;
+}
+
+.graph-zoom button {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: rgba(24, 22, 31, 0.86);
+  color: var(--text-dim);
+  font-family: var(--hei);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  backdrop-filter: blur(6px);
+}
+
+.graph-zoom button:hover {
+  color: var(--cream);
+  border-color: rgba(212, 175, 55, 0.6);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+/* ==================== 人物关系列表 ==================== */
+.modal-rel {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-rel .rel-row {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.modal-rel .rel-label {
+  display: inline-block;
+  font-family: var(--hei);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--gold-soft);
+  margin-right: 8px;
+  padding: 1px 7px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 4px;
 }
 
 /* 滚动条 */

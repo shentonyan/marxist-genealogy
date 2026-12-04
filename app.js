@@ -103,6 +103,41 @@
       return 9.5;
     }
 
+    /* ---- 重心排序：按相邻时代邻居的位置重排泳道，减少连线交叉 ---- */
+    function orderByBarycenter(groups) {
+      const ord = {};
+      function refresh() {
+        groups.forEach(function (g) {
+          g.forEach(function (n, i) { ord[n.id] = g.length > 1 ? i / (g.length - 1) : 0.5; });
+        });
+      }
+      refresh();
+      for (let pass = 0; pass < 4; pass++) {
+        const order = [];
+        for (let i = 0; i < groups.length; i++) order.push(i);
+        if (pass % 2 === 1) order.reverse();
+        order.forEach(function (li) {
+          const g = groups[li];
+          if (g.length < 2) return;
+          const bc = {};
+          g.forEach(function (n) {
+            let sum = 0, cnt = 0;
+            edges.forEach(function (e) {
+              if (e.source.id === n.id && e.target.epoch !== n.epoch) { sum += ord[e.target.id]; cnt++; }
+              else if (e.target.id === n.id && e.source.epoch !== n.epoch) { sum += ord[e.source.id]; cnt++; }
+            });
+            bc[n.id] = cnt ? sum / cnt : ord[n.id];
+          });
+          // 流派优先（同色聚拢便于分辨），同流派内按重心排序减少交叉
+          g.sort(function (a, b) {
+            const d = BRANCH_ORDER.indexOf(a.branch) - BRANCH_ORDER.indexOf(b.branch);
+            return d !== 0 ? d : (bc[a.id] - bc[b.id]);
+          });
+          g.forEach(function (n, i) { ord[n.id] = g.length > 1 ? i / (g.length - 1) : 0.5; });
+        });
+      }
+    }
+
     /* ---- 计算布局 ---- */
     function layout() {
       const groups = D.epochs.map(function (ep) {
@@ -113,6 +148,8 @@
           return BRANCH_ORDER.indexOf(a.branch) - BRANCH_ORDER.indexOf(b.branch);
         });
       });
+
+      orderByBarycenter(groups);
 
       let x = PAD;
       let maxBlock = 0;
@@ -225,6 +262,7 @@
           fill: "none"
         });
         if (!e.mutual) path.setAttribute("marker-end", "url(#arrow)");
+        path.style.setProperty("--ec", hexA(D.branches[s.branch].color, 0.3));
         e.el = path;
         edgeLayer.appendChild(path);
 
@@ -288,6 +326,30 @@
       applyTransform();
     }, { passive: false });
 
+    /* ---- 缩放按钮 ---- */
+    const zin = $("#zoom-in"), zout = $("#zoom-out"), zfit = $("#zoom-fit");
+    if (zin) {
+      zin.addEventListener("click", function () {
+        const r = svg.getBoundingClientRect();
+        zoomAt(r.width / 2, r.height / 2, 1.28);
+      });
+    }
+    if (zout) {
+      zout.addEventListener("click", function () {
+        const r = svg.getBoundingClientRect();
+        zoomAt(r.width / 2, r.height / 2, 0.78);
+      });
+    }
+    if (zfit) {
+      zfit.addEventListener("click", function () {
+        layout();
+        fitView();
+        render();
+        applyTransform();
+        clearFocus();
+      });
+    }
+
     /* ---- 平移 ---- */
     let isPan = false, panX = 0, panY = 0;
     svg.addEventListener("pointerdown", function (e) {
@@ -309,25 +371,34 @@
       svg.classList.remove("grabbing");
     });
 
-    /* ---- 悬停高亮 ---- */
-    nodeLayer.addEventListener("pointerover", function (e) {
-      const grp = e.target.closest(".graph-node");
-      if (!grp) return;
-      const id = grp.getAttribute("data-id");
-      edges.forEach(function (ed) {
-        const on = ed.source.id === id || ed.target.id === id;
-        ed.el.classList.toggle("highlighted", on);
-        ed.el.classList.toggle("dimmed", !on);
-        if (ed.labelEl) ed.labelEl.classList.toggle("show", on);
-      });
-    });
-    nodeLayer.addEventListener("pointerout", function () {
+    /* ---- 悬停聚焦：只保留与当前人物直接相关的节点与连线 ---- */
+    function clearFocus() {
       edges.forEach(function (ed) {
         ed.el.classList.remove("highlighted");
         ed.el.classList.remove("dimmed");
         if (ed.labelEl) ed.labelEl.classList.remove("show");
       });
+      nodes.forEach(function (n) { n.el.classList.remove("muted"); });
+    }
+
+    nodeLayer.addEventListener("pointerover", function (e) {
+      const grp = e.target.closest(".graph-node");
+      if (!grp) return;
+      const id = grp.getAttribute("data-id");
+      const related = {};
+      related[id] = true;
+      edges.forEach(function (ed) {
+        const on = ed.source.id === id || ed.target.id === id;
+        ed.el.classList.toggle("highlighted", on);
+        ed.el.classList.toggle("dimmed", !on);
+        if (ed.labelEl) ed.labelEl.classList.toggle("show", on);
+        if (on) { related[ed.source.id] = true; related[ed.target.id] = true; }
+      });
+      nodes.forEach(function (n) {
+        n.el.classList.toggle("muted", !related[n.id]);
+      });
     });
+    nodeLayer.addEventListener("pointerout", clearFocus);
 
     /* ---- 点击详情 ---- */
     nodeLayer.addEventListener("click", function (e) {
@@ -357,6 +428,34 @@
   }
 
   /* ============================ 节点详情弹窗 ============================ */
+  function uniq(arr) {
+    const seen = {};
+    return arr.filter(function (x) {
+      if (seen[x]) return false;
+      seen[x] = true;
+      return true;
+    });
+  }
+
+  function nodeName(id) {
+    const n = D.nodes.find(function (x) { return x.id === id; });
+    return n ? n.name : id;
+  }
+
+  function makeRelRow(label, names) {
+    const row = document.createElement("div");
+    row.className = "rel-row";
+    const lb = document.createElement("span");
+    lb.className = "rel-label";
+    lb.textContent = label;
+    row.appendChild(lb);
+    const items = document.createElement("span");
+    items.className = "rel-names";
+    items.textContent = names.join("、");
+    row.appendChild(items);
+    return row;
+  }
+
   function openNodeModal(n) {
     const modal = $("#modal");
     const b = D.branches[n.branch];
@@ -365,6 +464,21 @@
     $("#modal-years").textContent = n.years + (n.role ? " · " + n.role : "");
     $("#modal-desc").textContent = n.desc;
     $("#modal-works").textContent = (n.works || []).map(fmtWork).join("、");
+
+    const rel = $("#modal-rel");
+    if (rel) {
+      rel.innerHTML = "";
+      const fromNames = uniq(D.edges.filter(function (e) {
+        return e.target === n.id;
+      }).map(function (e) { return nodeName(e.source); }));
+      const toNames = uniq(D.edges.filter(function (e) {
+        return e.source === n.id;
+      }).map(function (e) { return nodeName(e.target); }));
+      if (fromNames.length) rel.appendChild(makeRelRow("思想渊源", fromNames));
+      if (toNames.length) rel.appendChild(makeRelRow("影响后学", toNames));
+      rel.style.display = (fromNames.length || toNames.length) ? "flex" : "none";
+    }
+
     const link = $("#modal-link");
     if (link) {
       link.href = n.url || D.source.url;
@@ -442,6 +556,11 @@
     $("#modal-years").textContent = f.years + " · " + f.school;
     $("#modal-desc").textContent = f.desc;
     $("#modal-works").textContent = (f.works || []).map(fmtWork).join("、");
+    const rel = $("#modal-rel");
+    if (rel) {
+      rel.innerHTML = "";
+      rel.style.display = "none";
+    }
     const link = $("#modal-link");
     if (link) link.style.display = "none";
     modal.classList.add("show");
