@@ -151,8 +151,8 @@ window.MARX_DATA = (function () {
       role: "文化批判", desc: "以机械复制时代、拱廊街计划等研究融合马克思主义与美学，影响深远。",
       works: ["《机械复制时代的艺术作品》", "《历史哲学论纲》"],
       url: "https://www.marxists.org/chinese/index.html" },
-    { id: "habermas",  name: "尤尔根·哈贝马斯", years: "1929–", country: "DE", branch: "frankfurt", epoch: 4,
-      role: "批判理论第二代", desc: "阿多诺学生，以交往行为理论重构批判理论，晚期资本主义合法性研究。",
+    { id: "habermas",  name: "尤尔根·哈贝马斯", years: "1929–2026", country: "DE", branch: "frankfurt", epoch: 4,
+      role: "批判理论第二代", desc: "德国哲学家、社会学家，法兰克福学派第二代核心；以交往行为理论重构批判理论，2026年3月14日逝世于施塔恩贝格，享年96岁。",
       works: ["《公共领域的结构转型》", "《交往行为理论》"],
       url: "https://www.marxists.org/chinese/index.html" },
     { id: "bloch",     name: "恩斯特·布洛赫", years: "1885–1977", country: "DE", branch: "frankfurt", epoch: 4,
@@ -304,7 +304,7 @@ window.MARX_DATA = (function () {
         { name: "特奥多·阿多诺", years: "1903–1969", school: "法兰克福学派", desc: "文化工业与否定辩证法，批判理论代表。", works: ["《否定的辩证法》", "《启蒙辩证法》"] },
         { name: "赫伯特·马尔库塞", years: "1898–1979", school: "法兰克福学派", desc: "单向度社会批判与新左派思想导师。", works: ["《单向度的人》", "《爱欲与文明》"] },
         { name: "瓦尔特·本雅明", years: "1892–1940", school: "法兰克福学派", desc: "马克思主义美学与文化批判的先锋。", works: ["《机械复制时代的艺术作品》"] },
-        { name: "尤尔根·哈贝马斯", years: "1929–", school: "法兰克福学派", desc: "批判理论第二代，交往行为理论创立者。", works: ["《公共领域的结构转型》"] }
+        { name: "尤尔根·哈贝马斯", years: "1929–2026", school: "法兰克福学派", desc: "法兰克福学派第二代核心，交往行为理论创立者，2026年3月14日逝世。", works: ["《公共领域的结构转型》", "《交往行为理论》"] }
       ]
     },
     {
