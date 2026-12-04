@@ -125,7 +125,7 @@ window.MARX_DATA = (function () {
       url: "https://www.marxists.org/chinese/index.html" },
     { id: "chenduxiu", name: "陈独秀",        years: "1879–1942", country: "CN", branch: "leninism", epoch: 3,
       role: "中国共产党主要创始人", desc: "新文化运动领袖，中国共产党首任总书记，晚年转向托洛茨基主义。",
-      works: ["《新青年》", "《谈政治》"], url: "https://www.marxists.org/chinese/index.html" },
+      works: ["《独秀文存》", "《谈政治》"], url: "https://www.marxists.org/chinese/index.html" },
 
     // —— 冷战与当代（epoch 4）
     { id: "mao",       name: "毛泽东",        years: "1893–1976", country: "CN", branch: "maoism", epoch: 4,
@@ -323,7 +323,7 @@ window.MARX_DATA = (function () {
       id: "CN", name: "中国", code: "CN",
       figures: [
         { name: "李大钊", years: "1889–1927", school: "早期马克思主义", desc: "马克思主义在中国的最早传播者，中共主要创始人。", works: ["《我的马克思主义观》"] },
-        { name: "陈独秀", years: "1879–1942", school: "早期马克思主义/托派", desc: "新文化运动领袖，中共首任总书记。", works: ["《新青年》"] },
+        { name: "陈独秀", years: "1879–1942", school: "早期马克思主义/托派", desc: "新文化运动领袖，中共首任总书记。", works: ["《独秀文存》"] },
         { name: "陈望道", years: "1891–1977", school: "早期马克思主义", desc: "《共产党宣言》首个中文全译本译者。", works: ["《共产党宣言》译著"] },
         { name: "瞿秋白", years: "1899–1935", school: "中国共产党", desc: "早期中共领导人，马克思主义理论家与翻译家。", works: ["《多余的话》"] },
         { name: "毛泽东", years: "1893–1976", school: "毛泽东思想", desc: "马克思主义中国化的创立者，中国革命与建设领袖。", works: ["《矛盾论》", "《实践论》"] },
@@ -343,7 +343,7 @@ window.MARX_DATA = (function () {
         { name: "安东尼奥·拉布里奥拉", years: "1843–1904", school: "意大利马克思主义", desc: "意大利马克思主义奠基人，哲学与历史唯物主义。", works: ["《历史唯物主义》"] },
         { name: "安东尼奥·葛兰西", years: "1891–1937", school: "西方马克思主义", desc: "文化霸权、有机知识分子与狱中札记。", works: ["《狱中札记》"] },
         { name: "阿马德奥·波尔迪加", years: "1889–1970", school: "极左派", desc: "意大利共产党创始人之一，反对议会主义的激进派。", works: ["左翼共产主义论著"] },
-        { name: "帕尔米罗·陶里亚蒂", years: "1893–1964", school: "意共", desc: "意大利共产党总书记，提出“结构改革”路线。", works: ["意共文献"] },
+        { name: "帕尔米罗·陶里亚蒂", years: "1893–1964", school: "意共", desc: "意大利共产党总书记，提出“意大利道路”与多中心主义。", works: ["意共文献"] },
         { name: "托尼·内格里", years: "1933–2023", school: "自治主义马克思主义", desc: "“帝国”与“诸众”理论，意大利自治主义代表。", works: ["《帝国》", "《诸众》"] }
       ]
     },
@@ -403,7 +403,7 @@ window.MARX_DATA = (function () {
     {
       id: "AT", name: "奥地利", code: "AT",
       figures: [
-        { name: "卡尔·伦纳", years: "1870–1950", school: "奥地利马克思主义", desc: "奥地利马克思主义代表，民族与国家理论。", works: ["《国家的法理论》"] },
+        { name: "卡尔·伦纳", years: "1870–1950", school: "奥地利马克思主义", desc: "奥地利马克思主义代表，民族与国家理论。", works: ["《私法制度及其社会功能》"] },
         { name: "鲁道夫·希法亭", years: "1877–1941", school: "奥地利马克思主义", desc: "《金融资本》，帝国主义经济分析。", works: ["《金融资本》"] },
         { name: "奥托·鲍威尔", years: "1881–1938", school: "奥地利马克思主义", desc: "民族问题与资本主义危机理论。", works: ["《民族问题与社会民主党》"] }
       ]

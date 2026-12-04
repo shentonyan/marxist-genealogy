@@ -74,6 +74,13 @@ gh api -X POST repos/{owner}/marxist-genealogy/pages \
 
 ---
 
+## ✅ 数据核验
+
+全部 **97 位人物的生卒年**已与维基百科 / Wikidata 交叉核对（中文维基条目 → Wikidata P569/P570），结果 **97/97 一致，无年份错误**。
+
+- 详细核验表（含 Wikidata QID）：[docs/verification.md](docs/verification.md)
+- 核验方法：批量读取中文维基条目对应实体；中文维基无条目时改用英文维基检索，并以「出生年吻合」自动排除同名人物、学术论文与消歧义页。
+
 ## 📚 数据来源与说明
 
 - 人物生卒、师承关系与思想流派，依据 [中文马克思主义文库](https://www.marxists.org/chinese/)（Marxists Internet Archive 中文站）馆藏，并结合通行马克思主义思想史整理。
