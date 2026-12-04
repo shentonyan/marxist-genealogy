@@ -67,21 +67,8 @@
     const g = $("#graph-g");
     const edgeLayer = $("#graph-edges");
     const nodeLayer = $("#graph-nodes");
+    const arrowLayer = $("#graph-arrows");
     const labelLayer = $("#graph-labels");
-
-    // 箭头（默认 / 聚焦高亮）
-    const defs = svg.querySelector("defs");
-    defs.innerHTML = "";
-    function addMarker(id, color) {
-      const marker = mk("marker", {
-        id: id, viewBox: "0 0 10 10", refX: 9, refY: 5,
-        markerWidth: 8, markerHeight: 8, orient: "auto"
-      });
-      marker.appendChild(mk("path", { d: "M0,1 L9,5 L0,9 z", fill: color }));
-      defs.appendChild(marker);
-    }
-    addMarker("arrow", "rgba(255,255,255,0.62)");
-    addMarker("arrow-hl", "#e6c06b");
 
     // 数据
     const nodes = D.nodes.map(function (n) { return Object.assign({}, n); });
@@ -231,34 +218,62 @@
         }));
       });
 
-      // 连线（贝塞尔）
+      // 连线（贝塞尔）+ 实心箭头
       edges.forEach(function (e) {
         const s = e.source, tgt = e.target;
-        let sx, tx, cc;
+        const sy = s.cy, ty = tgt.cy;
+        let sx, tx, c1x, c2x;
+
         if (Math.abs(tgt.cx - s.cx) < 1) {
-          // 同列：绕右侧回环
+          // 同列：绕到右侧回环，从右边缘进入
           sx = s.cx + s.cw / 2;
           tx = tgt.cx + tgt.cw / 2;
-          cc = 52;
+          c1x = sx + 56;
+          c2x = tx + 56;
         } else {
           const forward = tgt.cx > s.cx;
           sx = forward ? s.cx + s.cw / 2 : s.cx - s.cw / 2;
           tx = forward ? tgt.cx - tgt.cw / 2 : tgt.cx + tgt.cw / 2;
-          const dx = Math.abs(tx - sx);
-          cc = Math.max(34, dx * 0.5) * (forward ? 1 : -1);
+          const cc = Math.max(34, Math.abs(tx - sx) * 0.5) * (forward ? 1 : -1);
+          c1x = sx + cc;
+          c2x = tx - cc;
         }
-        const sy = s.cy, ty = tgt.cy;
-        const c1x = sx + cc, c2x = tx - cc;
+
+        const edgeColor = D.branches[s.branch].color;
 
         const path = mk("path", {
           class: "graph-edge",
           d: "M" + sx + "," + sy + " C" + c1x + "," + sy + " " + c2x + "," + ty + " " + tx + "," + ty,
           fill: "none"
         });
-        if (!e.mutual) path.setAttribute("marker-end", "url(#arrow)");
-        path.style.setProperty("--ec", hexA(D.branches[s.branch].color, 0.3));
+        path.style.setProperty("--ec", hexA(edgeColor, 0.3));
         e.el = path;
         edgeLayer.appendChild(path);
+
+        // 箭头：尖端精确落在线的终点，方向严格沿线
+        const ARR_L = 7.5, ARR_W = 4.4;
+        function makeArrow(px, py, dir) {
+          const pts = dir >= 0
+            ? px + "," + py + " " + (px - ARR_L) + "," + (py - ARR_W) + " " + (px - ARR_L) + "," + (py + ARR_W)
+            : px + "," + py + " " + (px + ARR_L) + "," + (py - ARR_W) + " " + (px + ARR_L) + "," + (py + ARR_W);
+          const poly = mk("polygon", {
+            class: "graph-arrow",
+            points: pts,
+            fill: edgeColor,
+            "fill-opacity": 0.95
+          });
+          arrowLayer.appendChild(poly);
+          return poly;
+        }
+
+        const endDir = (tx - c2x) >= 0 ? 1 : -1;
+        e.arrow = makeArrow(tx, ty, endDir);
+        e.arrowColor = edgeColor;
+
+        if (e.mutual) {
+          const startDir = (sx - c1x) >= 0 ? 1 : -1;
+          e.arrow2 = makeArrow(sx, sy, startDir);
+        }
 
         if (e.label) {
           const mx = (sx + 3 * c1x + 3 * c2x + tx) / 8;
@@ -408,7 +423,14 @@
         ed.el.classList.remove("highlighted");
         ed.el.classList.remove("dimmed");
         if (ed.labelEl) ed.labelEl.classList.remove("show");
-        if (!ed.mutual) ed.el.setAttribute("marker-end", "url(#arrow)");
+        if (ed.arrow) {
+          ed.arrow.setAttribute("fill", ed.arrowColor);
+          ed.arrow.style.opacity = 1;
+        }
+        if (ed.arrow2) {
+          ed.arrow2.setAttribute("fill", ed.arrowColor);
+          ed.arrow2.style.opacity = 1;
+        }
       });
       nodes.forEach(function (n) { n.el.classList.remove("muted"); });
     }
@@ -424,7 +446,14 @@
         ed.el.classList.toggle("highlighted", on);
         ed.el.classList.toggle("dimmed", !on);
         if (ed.labelEl) ed.labelEl.classList.toggle("show", on);
-        if (!ed.mutual) ed.el.setAttribute("marker-end", on ? "url(#arrow-hl)" : "url(#arrow)");
+        if (ed.arrow) {
+          ed.arrow.setAttribute("fill", on ? "#e6c06b" : ed.arrowColor);
+          ed.arrow.style.opacity = on ? 1 : 0.07;
+        }
+        if (ed.arrow2) {
+          ed.arrow2.setAttribute("fill", on ? "#e6c06b" : ed.arrowColor);
+          ed.arrow2.style.opacity = on ? 1 : 0.07;
+        }
         if (on) { related[ed.source.id] = true; related[ed.target.id] = true; }
       });
       nodes.forEach(function (n) {
