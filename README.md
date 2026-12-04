@@ -6,6 +6,8 @@
 
 [在线预览（GitHub Pages）](https://shentonyan.github.io/marxist-genealogy/)
 
+![传承谱系预览](docs/preview.png)
+
 ---
 
 ## ✨ 功能特性

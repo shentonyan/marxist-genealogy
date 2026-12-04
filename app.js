@@ -31,6 +31,19 @@
     return t.charAt(0) === "《" ? t : "《" + t + "》";
   }
 
+  // 把流派色与深色底混合成不透明色（避免连线透出卡片）
+  function blendHex(hex, baseHex, t) {
+    const a = hex.replace("#", ""), b = baseHex.replace("#", "");
+    const mix = function (i) {
+      const ca = parseInt(a.slice(i, i + 2), 16);
+      const cb = parseInt(b.slice(i, i + 2), 16);
+      const v = Math.round(cb + (ca - cb) * t);
+      const s = v.toString(16);
+      return s.length === 1 ? "0" + s : s;
+    };
+    return "#" + mix(0) + mix(2) + mix(4);
+  }
+
   function mk(tag, attrs) {
     const el = document.createElementNS(NS, tag);
     if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
@@ -241,7 +254,7 @@
         grp.appendChild(mk("rect", {
           class: "card",
           x: -n.cw / 2, y: -n.ch / 2, width: n.cw, height: n.ch, rx: 9,
-          fill: hexA(b.color, 0.13), stroke: hexA(b.color, 0.8), "stroke-width": 1.4
+          fill: blendHex(b.color, "#17141d", 0.18), stroke: hexA(b.color, 0.8), "stroke-width": 1.4
         }));
         grp.appendChild(mk("rect", {
           x: -n.cw / 2 + 3, y: -n.ch / 2 + 8, width: 3, height: n.ch - 16, rx: 1.5, fill: b.color
