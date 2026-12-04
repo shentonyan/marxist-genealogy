@@ -67,16 +67,21 @@
     const g = $("#graph-g");
     const edgeLayer = $("#graph-edges");
     const nodeLayer = $("#graph-nodes");
+    const labelLayer = $("#graph-labels");
 
-    // 箭头
+    // 箭头（默认 / 聚焦高亮）
     const defs = svg.querySelector("defs");
     defs.innerHTML = "";
-    const marker = mk("marker", {
-      id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
-      markerWidth: 6, markerHeight: 6, orient: "auto"
-    });
-    marker.appendChild(mk("path", { d: "M0,1 L9,5 L0,9 z", fill: "rgba(255,255,255,0.38)" }));
-    defs.appendChild(marker);
+    function addMarker(id, color) {
+      const marker = mk("marker", {
+        id: id, viewBox: "0 0 10 10", refX: 9, refY: 5,
+        markerWidth: 8, markerHeight: 8, orient: "auto"
+      });
+      marker.appendChild(mk("path", { d: "M0,1 L9,5 L0,9 z", fill: color }));
+      defs.appendChild(marker);
+    }
+    addMarker("arrow", "rgba(255,255,255,0.62)");
+    addMarker("arrow-hl", "#e6c06b");
 
     // 数据
     const nodes = D.nodes.map(function (n) { return Object.assign({}, n); });
@@ -240,7 +245,7 @@
           sx = forward ? s.cx + s.cw / 2 : s.cx - s.cw / 2;
           tx = forward ? tgt.cx - tgt.cw / 2 : tgt.cx + tgt.cw / 2;
           const dx = Math.abs(tx - sx);
-          cc = Math.max(34, dx * 0.42) * (forward ? 1 : -1);
+          cc = Math.max(34, dx * 0.5) * (forward ? 1 : -1);
         }
         const sy = s.cy, ty = tgt.cy;
         const c1x = sx + cc, c2x = tx - cc;
@@ -256,15 +261,22 @@
         edgeLayer.appendChild(path);
 
         if (e.label) {
-          const lab = mk("text", {
-            class: "edge-label",
-            x: (sx + 3 * c1x + 3 * c2x + tx) / 8,
-            y: (sy + ty) / 2 - 5,
-            "text-anchor": "middle"
-          });
+          const mx = (sx + 3 * c1x + 3 * c2x + tx) / 8;
+          const my = (sy + ty) / 2 - 7;
+          const lg = mk("g", { class: "edge-label-group" });
+          const lab = mk("text", { class: "edge-label", x: mx, y: my, "text-anchor": "middle" });
           lab.textContent = e.label;
-          e.labelEl = lab;
-          edgeLayer.appendChild(lab);
+          lg.appendChild(lab);
+          labelLayer.appendChild(lg);
+          let bb = null;
+          try { bb = lab.getBBox(); } catch (err) { bb = null; }
+          if (bb && bb.width > 0) {
+            lg.insertBefore(mk("rect", {
+              x: bb.x - 5, y: bb.y - 2, width: bb.width + 10, height: bb.height + 4, rx: 3,
+              fill: "rgba(15,14,19,0.94)", stroke: "rgba(230,192,107,0.45)", "stroke-width": 0.7
+            }), lab);
+          }
+          e.labelEl = lg;
         }
       });
 
@@ -396,6 +408,7 @@
         ed.el.classList.remove("highlighted");
         ed.el.classList.remove("dimmed");
         if (ed.labelEl) ed.labelEl.classList.remove("show");
+        if (!ed.mutual) ed.el.setAttribute("marker-end", "url(#arrow)");
       });
       nodes.forEach(function (n) { n.el.classList.remove("muted"); });
     }
@@ -411,6 +424,7 @@
         ed.el.classList.toggle("highlighted", on);
         ed.el.classList.toggle("dimmed", !on);
         if (ed.labelEl) ed.labelEl.classList.toggle("show", on);
+        if (!ed.mutual) ed.el.setAttribute("marker-end", on ? "url(#arrow-hl)" : "url(#arrow)");
         if (on) { related[ed.source.id] = true; related[ed.target.id] = true; }
       });
       nodes.forEach(function (n) {

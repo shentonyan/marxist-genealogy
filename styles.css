@@ -370,21 +370,21 @@ section { position: relative; z-index: 1; }
   pointer-events: none;
 }
 
-.edge-label {
-  font-size: 9px;
-  fill: rgba(236, 231, 221, 0.85);
-  font-family: var(--sans);
-  pointer-events: none;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: #14121a;
-  stroke-width: 3px;
+.edge-label-group {
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.18s ease;
 }
 
-.edge-label.show {
+.edge-label-group.show {
   opacity: 1;
+}
+
+.edge-label {
+  font-size: 10px;
+  fill: var(--gold-soft);
+  font-family: var(--hei);
+  text-anchor: middle;
 }
 
 .lane-title {
