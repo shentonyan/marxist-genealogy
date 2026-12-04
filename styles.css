@@ -974,6 +974,17 @@ footer { font-family: var(--sans); }
   background: rgba(212, 175, 55, 0.12);
 }
 
+/* 全屏时的画布 */
+.graph-stage:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  background: var(--bg);
+}
+
 /* ==================== 人物关系列表 ==================== */
 .modal-rel {
   margin-top: 16px;

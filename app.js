@@ -310,20 +310,25 @@
         grp.appendChild(yearsT);
 
         nodeLayer.appendChild(grp);
+        n.el = grp;
       });
     }
 
     /* ---- 缩放 ---- */
-    svg.addEventListener("wheel", function (e) {
-      e.preventDefault();
-      const rect = svg.getBoundingClientRect();
-      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-      const k2 = clamp(t.k * (e.deltaY < 0 ? 1.12 : 0.9), 0.2, 4);
-      const wx = (sx - t.x) / t.k, wy = (sy - t.y) / t.k;
+    function zoomAt(sx, sy, factor) {
+      const k2 = clamp(t.k * factor, 0.2, 4);
+      const wx = (sx - t.x) / t.k;
+      const wy = (sy - t.y) / t.k;
       t.k = k2;
       t.x = sx - wx * k2;
       t.y = sy - wy * k2;
       applyTransform();
+    }
+
+    svg.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 1.12 : 0.9);
     }, { passive: false });
 
     /* ---- 缩放按钮 ---- */
@@ -349,6 +354,31 @@
         clearFocus();
       });
     }
+
+    /* ---- 全屏 ---- */
+    const zfull = $("#zoom-full");
+    if (zfull) {
+      zfull.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          if (stage.requestFullscreen) {
+            const p = stage.requestFullscreen();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      });
+    }
+
+    // 进入/退出全屏后，尺寸变化，重新排版并适配
+    document.addEventListener("fullscreenchange", function () {
+      setTimeout(function () {
+        layout();
+        fitView();
+        render();
+        applyTransform();
+      }, 120);
+    });
 
     /* ---- 平移 ---- */
     let isPan = false, panX = 0, panY = 0;
